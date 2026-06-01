@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#10151c">
+    <meta name="description" content="Aufbau-Tracker: statische PWA fuer Gewicht, Routinen und YFood-Planung.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Aufbau">
+    <title>Aufbau-Tracker</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2310151c'/%3E%3Cpath d='M47 105c17 22 47 25 69 8 14-11 20-27 19-44' fill='none' stroke='%2336d983' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M55 72h70M65 52h50M74 122h32' stroke='%23f5f7fa' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <script src="storage.js" defer></script>
+    <script src="rules.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Statisch · lokal · offline bereit</p>
+          <h1>Aufbau-Tracker</h1>
+        </div>
+        <div class="status-pill" id="storage-status" aria-live="polite">Lokal</div>
+      </header>
+
+      <main id="main">
+        <section class="view view-active" id="view-today" aria-labelledby="today-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Heute</p>
+              <h2 id="today-title">Dashboard</h2>
+            </div>
+            <label class="date-control">
+              <span>Datum</span>
+              <input type="date" id="date-input">
+            </label>
+          </div>
+
+          <article class="card hero-card">
+            <div class="hero-copy">
+              <p class="muted" id="weekday-label">Heute</p>
+              <h3 id="day-title">Tagesplan</h3>
+              <p id="day-summary">Wird geladen.</p>
+            </div>
+            <div class="target-ring" aria-label="Checklistenfortschritt">
+              <span id="progress-count">0/9</span>
+              <small>erledigt</small>
+            </div>
+          </article>
+
+          <article class="card plan-card">
+            <div class="card-title-row">
+              <h3>Tageslogik</h3>
+              <span class="soft-badge" id="yfood-target-label">Ziel</span>
+            </div>
+            <ul class="plan-list" id="day-plan-list"></ul>
+            <p class="special-note hidden" id="monday-note"></p>
+          </article>
+
+          <article class="card">
+            <div class="card-title-row">
+              <h3>Empfehlungen</h3>
+              <span class="soft-badge">Regeln</span>
+            </div>
+            <div class="recommendations" id="recommendation-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-title-row">
+              <h3>Tagescheckliste</h3>
+              <span class="soft-badge" id="checklist-percent">0%</span>
+            </div>
+            <div class="checklist" id="checklist"></div>
+          </article>
+        </section>
+
+        <section class="view" id="view-log" aria-labelledby="log-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Eintrag</p>
+              <h2 id="log-title">Tagesdaten</h2>
+            </div>
+          </div>
+
+          <form class="card form-card" id="entry-form">
+            <label class="field">
+              <span>Gewicht in kg</span>
+              <input type="text" id="weight-input" inputmode="decimal" pattern="[0-9]+([,.][0-9]+)?" placeholder="z. B. 68,4">
+            </label>
+
+            <label class="field">
+              <span>Sporttyp</span>
+              <select id="sport-select">
+                <option>Kein Sport</option>
+                <option>Laufen</option>
+                <option>Sporthalle/BFT</option>
+                <option>Volleyball locker</option>
+                <option>Krafttraining</option>
+                <option>Sonstiges</option>
+              </select>
+            </label>
+
+            <fieldset class="field">
+              <legend>YFood-Anzahl</legend>
+              <div class="segmented" role="radiogroup" aria-label="YFood-Anzahl">
+                <label><input type="radio" name="yfood-count" value="0"><span>0</span></label>
+                <label><input type="radio" name="yfood-count" value="1"><span>1</span></label>
+                <label><input type="radio" name="yfood-count" value="2"><span>2</span></label>
+              </div>
+            </fieldset>
+
+            <label class="field range-field">
+              <span>Appetit <strong id="appetite-value">3</strong>/5</span>
+              <input type="range" id="appetite-input" min="1" max="5" step="1">
+            </label>
+
+            <label class="field range-field">
+              <span>Magen <strong id="stomach-value">3</strong>/5</span>
+              <input type="range" id="stomach-input" min="1" max="5" step="1">
+            </label>
+
+            <label class="field">
+              <span>Notiz</span>
+              <textarea id="notes-input" rows="5" placeholder="Kurz notieren, was geholfen hat oder schwierig war."></textarea>
+            </label>
+
+            <button class="primary-action" type="submit">Eintrag speichern</button>
+            <p class="save-line" id="save-line" aria-live="polite">Noch nicht gespeichert</p>
+          </form>
+        </section>
+
+        <section class="view" id="view-stats" aria-labelledby="stats-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Auswertung</p>
+              <h2 id="stats-title">Ueberblick</h2>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span>7 Tage</span>
+              <strong id="metric-seven">0 Eintraege</strong>
+            </article>
+            <article class="metric-card">
+              <span>14 Tage</span>
+              <strong id="metric-fourteen">0 Eintraege</strong>
+            </article>
+            <article class="metric-card">
+              <span>Trend</span>
+              <strong id="metric-trend">stabil</strong>
+            </article>
+            <article class="metric-card">
+              <span>Sporttage</span>
+              <strong id="metric-sport">0</strong>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-title-row">
+              <h3>Letzte 7 Tage</h3>
+              <span class="soft-badge">Details</span>
+            </div>
+            <div class="history-list" id="history-seven"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-title-row">
+              <h3>Letzte 14 Tage</h3>
+              <span class="soft-badge">Muster</span>
+            </div>
+            <div class="summary-stack" id="summary-fourteen"></div>
+          </article>
+
+          <article class="card next-card">
+            <h3>Naechste Woche</h3>
+            <p id="next-week-recommendation">Sobald ein paar Eintraege da sind, erscheint hier eine kurze Empfehlung.</p>
+          </article>
+        </section>
+
+        <section class="view" id="view-backup" aria-labelledby="backup-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Backup</p>
+              <h2 id="backup-title">JSON Export/Import</h2>
+            </div>
+          </div>
+
+          <article class="card backup-card">
+            <h3>Daten sichern</h3>
+            <p>Exportiert alle lokal gespeicherten Tagesdaten als JSON-Datei.</p>
+            <button class="primary-action" id="export-button" type="button">JSON exportieren</button>
+          </article>
+
+          <article class="card backup-card">
+            <h3>Daten importieren</h3>
+            <p>Beim Import wird vor dem Ueberschreiben vorhandener Datumseintraege gefragt.</p>
+            <label class="file-picker">
+              <span>JSON-Datei waehlen</span>
+              <input type="file" id="import-file" accept="application/json,.json">
+            </label>
+            <p class="save-line" id="import-status" aria-live="polite">Keine Datei ausgewaehlt</p>
+          </article>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Hauptnavigation">
+        <button class="nav-button nav-active" type="button" data-view="today">Heute</button>
+        <button class="nav-button" type="button" data-view="log">Erfassen</button>
+        <button class="nav-button" type="button" data-view="stats">Auswertung</button>
+        <button class="nav-button" type="button" data-view="backup">Backup</button>
+      </nav>
+    </div>
+  </body>
+</html>
